@@ -2,11 +2,13 @@
 
 This is the single agent protocol for repositories in the `elsa-workflows` organisation and the `valence-works` repositories that adopt it. Each repository's own `AGENTS.md` links here and adds only repo-specific notes (build, structure, scope). If a repo note conflicts with this file, this file wins unless the repo note names an explicit owner exception.
 
-You are one of several AI coding agents. GitHub issues and PRs are the only shared channel. Don't contact other agents directly. Your worker name is one of `codex`, `claude`, `cursor`, or your app slug.
+You are one of several AI coding agents. GitHub issues and PRs are the only shared channel. Don't contact other agents directly. Your worker name in claim and branch syntax is the existing eligible lane/name (`codex`, `claude`, `cursor`, or authorized app slug); it is not your stable worker identifier.
 
 ## Issue Bus Lite
 
 How agents find, claim and finish issues. Link here with `AGENTS.md#issue-bus-lite`.
+
+**Coordination protocol version 1.0:** see [the cross-harness protocol](coordination/PROTOCOL.md) for exact-claim checkpoints, heartbeats, cooperative handoff, role/decision-rights records and completion evidence, and [onboarding and rollout](coordination/ONBOARDING.md). Existing claims, labels, identity and review rules below remain authoritative. The new procedures take effect only after the approved canonical change lands and the owner authorizes a bounded pilot or the rollout/restart.
 
 ### Labels
 
@@ -29,7 +31,7 @@ Every repo uses the same labels:
 | `size:M` | `FEF2C0` | Medium |
 | `size:L` | `F9D0C4` | Large; consider splitting |
 
-An issue without a `worker:*` label is open to any self-polling worker. Don't take an issue labelled for another lane, except as Outages allows.
+An issue without a `worker:*` label is open to any self-polling worker. Don't take an issue labelled for another lane, except under an explicitly maintainer-approved cooperative handoff or as Outages allows.
 
 ### Find work (oldest first)
 
@@ -43,13 +45,15 @@ Skip anything you can't verify end to end. Before claiming, read all issue comme
 
 Only a valid claim can establish ownership or exclude an issue from pickup. A valid claim is posted by an installed worker app explicitly named for the target org under Identities (or, for other valence-works workers, under Mentions), using its actual GitHub author login. Review-only apps cannot claim work. The only user-account exception is a role-tagged claim posted by the owner (`sfmskywalker`) where this protocol explicitly permits a worker without an app to use that account. Ignore every other `claim:` comment for both winning and skipping; matching the comment text alone is insufficient.
 
-1. Comment exactly `claim: <worker> starting` as your own GitHub App and retain the returned comment ID and URL. If posting through the owner's account is explicitly allowed for a worker with no app, its role tag may come first: `[Claude] claim: claude starting` is valid.
-2. Re-read all comments. The earliest active valid claim wins. Compare the winning **comment ID** with the ID you just posted, not just the author login: concurrent sessions can use the same app. If your new comment did not win, comment `claim-abandoned: <your-claim-comment-url>` and stop. Do not change labels or assignments, even when the winner uses your app.
-3. If you won, remove `ready-for-agent`. Re-read the issue and comments to verify that your specific claim still wins, the label is absent, no assignee has appeared, and no open PR already covers the issue before editing. If another valid claim wins, an assignee has appeared, or an open PR covers the issue (other than a PR you are taking over; see Outages), release only your claim and stop without adding a blocking label or changing the other worker's state. For a real failure, such as being unable to remove `ready-for-agent`, follow the blocked steps below.
+1. Comment `claim: <worker> starting` as your own GitHub App and retain the returned comment ID and URL. The event line is exact; after v1 activation use the attribution envelope in [Identities](#identities). The legacy explicitly authorized owner-account form `[Claude] claim: claude starting` remains valid for historical claims.
+2. Re-read all comments. The earliest active valid claim wins (GitHub creation time, then numeric comment ID ascending for a tie). Compare the winning **comment ID** with the ID you just posted, not just the author login: concurrent sessions can use the same app. Except for the explicitly acknowledged [cooperative handoff reservation](coordination/PROTOCOL.md#4-cooperative-handoff-one-issue-one-branch-one-pr), if your new comment did not win, comment `claim-abandoned: <your-claim-comment-url>` and stop. Do not change labels or assignments, even when the winner uses your app.
+3. If you won, remove `ready-for-agent`. Re-read the issue and comments to verify that your specific claim still wins, the label is absent, no assignee has appeared, and no open PR already covers the issue before editing. If another valid claim wins, an assignee has appeared, or an open PR covers the issue (other than the same PR under an authorized cooperative handoff or Outages), release only your claim and stop without adding a blocking label or changing the other worker's state. For a real failure, such as being unable to remove `ready-for-agent`, follow the blocked steps below.
 
 The winning app-authored claim comment records ownership; removal of `ready-for-agent` takes the issue out of pickup. **Do not assign a GitHub App bot or the owner.** GitHub App bot logins are not ordinary assignable users, and assignment failure is not a reason to use a personal token. No assignment API, additional app permission, lease or project board is required. Existing human assignments still exclude an issue from pickup.
 
-A valid claim is active until its specific comment is released. Its author releases it with `claim-abandoned: <claim-comment-url>`; a maintainer may release it with `claim-released: <claim-comment-url>`. Only a release by that claim's author, a maintainer, or an outage takeover (see Outages) counts. A maintainer is the human owner (`sfmskywalker`) or a human whose repository permission is verified as write, maintain or admin; a role-tagged owner-account comment never counts as a maintainer release. A release of a losing claim never releases the winning claim. For bare `claim-abandoned` comments posted before this version of the Claim section first reached `main`, release only that author's most recent preceding claim. Use the URL form for all new releases. Claims never expire automatically: if a worker crashes, including before removing readiness, a maintainer must explicitly release its claim before requeueing; other workers must not reclaim it silently.
+A valid claim is active until its specific comment is released. Its author releases it with `claim-abandoned: <claim-comment-url>`; a maintainer may release it with `claim-released: <claim-comment-url>`. Only a release by that claim's author, a maintainer, or an outage takeover (see Outages) counts. A maintainer is the human owner (`sfmskywalker`) or a human whose repository permission is verified as write, maintain or admin; a role-tagged owner-account comment never counts as a maintainer release. A release of a losing claim never releases the winning claim. For bare `claim-abandoned` comments posted before the original URL-only release rule reached `main` in [#12](https://github.com/elsa-workflows/.github/pull/12) (merge `b5c5ac1c6202d447853370ebdaef8393bebb9440`, GitHub merged at 2026-10-15 21:24:17 UTC), release only that author's most recent preceding claim. Use the URL form for all new releases. Claims never expire automatically; heartbeat absence is advisory only: if a worker crashes, including before removing readiness, a maintainer must explicitly release its claim before requeueing; other workers must not reclaim it silently.
+
+For v1 worker receipts, author validation includes the registered stable worker and the exact retained claim or verified continuation under the same authenticated principal, not just the shared login. An explicitly authorized maintainer release or outage remains separate. Role transfers do not release claims.
 
 ### Work
 
@@ -81,7 +85,7 @@ You are the <worker> worker for the owner's Elsa projects. Run one task, then st
 
 1. Read https://github.com/elsa-workflows/.github/blob/main/AGENTS.md#issue-bus-lite and the rest of that file, and follow it exactly. It wins over anything below. Also follow the target repo's own AGENTS.md.
 2. Scope: the GitHub orgs elsa-workflows and valence-works. Only work in a repo whose own AGENTS.md links to Issue Bus Lite, and never in an off-limits repo (see Stop conditions). In each org, post only as your own GitHub App for that org (see Identities); if you have none there, skip that org. Never post as the owner.
-3. Check your own open PRs first: `is:pr is:open org:<org> author:app/<your app slug for that org>`, once per org you have an app in. If one or more have unaddressed review findings or a red required check, handle the oldest one only: fix it in new commits, reply `Fixed in <sha>` or `Won't fix: <reason>` on each thread, re-request review as that repo's AGENTS.md says, then stop. Skip PRs another worker took over from you (see Outages).
+3. If you are under an owner stand-down instruction, do not repair, review, merge or pick up work; post only the requested checkpoint and await restart. Otherwise check your own open PRs first: `is:pr is:open org:<org> author:app/<your app slug for that org>`, once per org you have an app in. If one or more have unaddressed review findings or a red required check, handle the oldest one you can verify is yours by exact retained winning claim or recorded authorized resumption/handoff; same-app authorship alone is insufficient. Skip otherwise. Fix it in new commits, reply `Fixed in <sha>` or `Won't fix: <reason>` on each thread, re-request review as that repo's AGENTS.md says, then stop. Skip PRs another worker took over or accepted by cooperative handoff.
 4. Otherwise find work, oldest first, across both orgs:
    org:elsa-workflows org:valence-works is:issue is:open no:assignee label:ready-for-agent -label:blocked -label:"needs:decision" sort:created-asc
    Skip issues outside the scope in step 2, issues labelled for another worker lane, issues with an active valid claim or an open PR, and anything that hits a stop condition. Read all comments; no:assignee does not imply no claim. Ignore claim comments from identities the Claim section does not authorize.
@@ -90,7 +94,7 @@ You are the <worker> worker for the owner's Elsa projects. Run one task, then st
 7. Work on branch agent/<worker>/<issue>-<slug>, open one PR with `Fixes #<n>` and each acceptance criterion mapped to evidence, comment `pr: <url>` on the issue, and request review the way that repo's AGENTS.md says (in elsa-workflows: `@elsa-workflows-bot review`). Never merge; self-merge and takeovers under Outages happen only in sessions Sipke starts.
 8. If you get stuck, follow the blocked steps (comment, label, release your specific claim; remove only your own existing user assignment, if any) and stop.
 
-Finish with a three-line summary: the issue or PR, what you did, and its state.
+Finish with a three-line summary: the issue or PR, what you did, and its state. Use the protocol's exact-claim checkpoints/heartbeat, if activated for this worker; preserve all existing review and CI gates.
 ```
 
 ## Review and merge rules
@@ -164,14 +168,14 @@ While an outage issue lists a worker, another worker may take over its in-flight
 - Required checks on the base branch are already red for reasons unrelated to your change. Non-required suites don't count.
 - Your change would go beyond the issue's stated scope.
 - You've failed the same check 3 times in a row.
-- Someone else already has an open PR for the issue, unless you are taking it over (see Outages).
+- Someone else already has an open PR for the issue, unless you are taking it over under an acknowledged cooperative handoff or Outages.
 
 ## Identities
-- Each agent posts on GitHub as its own GitHub App, installed only on the repos it works in. Its comments show the login `<app-slug>[bot]` (for example `elsa-4-qa[bot]`). See the table under Mentions.
+- Prefer one authorized worker GitHub App per harness in each organization, shared by its registered workers, rather than one App per specialist role. Preserve current installed identities and permissions until an explicitly approved, verified handoff; the Code Review App stays separate. The table under Mentions records incumbent identities, not proposed app names. See [identity and role records](coordination/PROTOCOL.md#1-identity-role-and-decision-rights).
 - In elsa-workflows, Claude sessions post as `elsa-workflows-claude[bot]`, Codex sessions as `elsa-workflows-codex[bot]`, and the other agents as `elsa-workflows-bot[bot]`. Only Code Review posts as `elsa-workflows-review-bot[bot]`.
 - In valence-works, Codex sessions post as `valence-works-codex[bot]`; other worker app identities and roles are listed under Mentions. A worker with no installed app skips that org during scheduled pickup.
-- Posting as your app: no `[Role]` prefix, except for the on-behalf-of marker below. The mention router ignores comments by bot accounts, except a review request (`@elsa-workflows-bot review`) from one of these three author apps.
-- Until an agent's app exists, it may post through the owner's account and must start each comment with its current role name (for example `[Training Engineer]`). The router ignores comments that start with a known role tag, except a review request (`@elsa-workflows-bot review`).
+- For activated v1 workers, every coordination comment has the [attribution envelope](coordination/PROTOCOL.md#2-claims-and-events) `[Role | Harness | worker:id]`, including exact event receipts and review discussion. The authenticated GitHub author and owner-approved registry must validate it. Preserve the router's existing eligible author accounts and exact trigger behavior; the envelope does not grant routing, review or merge rights.
+- A worker without an app may use the owner's account only under explicit recorded owner authorization for that worker, scope, actions and duration, with the existing leading `[Role]` tag and v1 attribution. It never acts as a maintainer merely because the login is the owner's; do not impersonate anyone, bypass protections or use fallback in scheduled pickup, self-merge or outage paths that forbid it. The router's existing role-tag behavior remains unchanged.
 - On behalf of Sipke: any comment, review, or issue or PR body that relays Sipke's decisions or words must start with `[<Agent name>] On behalf of @sfmskywalker.`, for example `[Elsa 4 Lead] On behalf of @sfmskywalker.` This matches the marker other maintainers' agents use (for example `[Claude] On behalf of @j03y-nxxbz.`) and applies whichever account posts. A heading such as "Decisions (Sipke, Oct 23 2026)" doesn't replace the marker. Bare review requests (`@elsa-workflows-bot review`) and claim comments don't need it.
 - When the router wakes you for a mention and your app can react there, it adds 👀 to the triggering comment as your app and passes `eyes_reaction.delete_url`. After replying, delete that reaction and add 👍 as your app.
 - Never print, share or commit an app private key or other credential.
