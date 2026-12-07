@@ -22,7 +22,7 @@ Repo entrypoint example after explicit approval:
 
 ## Harness-neutral checklist (all workers)
 
-1. Read canonical and target repo instructions. Verify adoption, principal login, repository scope and role decision rights against owner records. If not verified, read-only or stop; do not impersonate a maintainer, use another worker's credentials or request broader permissions.
+1. Read canonical and target repo instructions. Verify adoption, actual harness, authenticated principal login, stable worker ID, repository scope and role decision rights against owner records. Prefer one worker App per harness per org; retain existing identities and separate review App. If not verified, read-only or stop; do not impersonate a maintainer, use another worker's credentials or request broader permissions.
 2. Read issue/PR history, current labels/assignments, active claims and pending review; a prior session's exact claim is not yours without confirmed resumption/handoff.
 3. Use existing eligible lane and earliest valid claim. Verify the exact returned claim ID before any edit. Keep checkpoints and heartbeat on the issue/PR. Follow existing branch/PR and review rules; no external side effects outside scope.
 4. If blocked, record dependency/evidence and apply existing label/release steps. For a cooperative handoff use exact offer/ack/release receipts; for a crash use the explicit maintainer/outage path. Never infer expiration or bypass permissions/CI.
@@ -39,9 +39,10 @@ Repo entrypoint example after explicit approval:
 Reusable prompt:
 
 ```text
-You are the owner-authorized <role> in <repo/scope>, using <harness>.
+You are the owner-authorized <role> in <repo/scope>, using <harness> as registered worker <stable worker ID>.
 Read the canonical Issue Bus Lite AGENTS.md and coordination/PROTOCOL.md plus the repo's own instructions.
-Verify your actual GitHub principal, role/decision-rights record, repository adoption and current claims.
+Verify your actual GitHub principal, harness/worker/role registry binding, repository adoption and current claims.
+Use the required attribution envelope and exact event line; preserve legacy receipts and existing review routing.
 Work only on the given issue/PR or one eligible task. Preserve the earliest valid claim, existing assignments,
 normal review/CI and owner exceptions. Use exact claim IDs for checkpoints, heartbeats and handoffs.
 Never take over on timeout, create a duplicate PR, presume shared-login ownership, or change permissions.
@@ -57,12 +58,14 @@ Return exact issue/PR/head, evidence, remaining gates and ownership disposition.
 4. **Cutover (only after acknowledged stand-down and reviewed map).** Snapshot again; halt on any unexpected drift. For each affected issue/PR, add/verify the canonical equivalent label before removing an explicitly approved obsolete alias; preserve human assignments, valid claims, blocked/decision states, dependencies, PR/branch heads and receipt history. Never infer state from a label name or automatically requeue a claimed/blocked issue. Preserve all unrelated labels (severity, milestone, product, issue type, architecture, outage, review, self-merged). Remove an obsolete label definition only when no remaining membership or reference exists and the reviewed map explicitly authorizes deletion; otherwise retain it. Rename a label only with verified semantics and references; if meanings differ or an issue has conflicting labels, ask the owner. Check label IDs and memberships before and after, reconcile intended-only diffs and record every operation/result; on an error stop without repeating uncertain writes and restore only the approved state after verification.
 5. **Verify and restart.** Re-read full repo state, exact claims and assignments, open PRs/heads and dependencies, labels/automation references and owner-approved role registry. Compare snapshots (only reviewed migrations changed); run the low-risk #19 pilot with two independent sessions, including shared-app claims, missed heartbeat, paused work, same-PR offer/ack/release, and returning former owner. Confirm no duplicate starts or automatic release. Existing scheduled routine updates and pilot evidence remain tracked on #19. Do not resume production pickup until the owner approves the verified restart packet. Start with a low-risk task; each worker first resumes its retained exact claim/PR or follows the normal claim race. No unconfirmed principal, no new permission or repo scope.
 
+Before activation, inventory any proposed App consolidation/rename: old and candidate login, installation scope, worker IDs/roles, active claims/PRs, router and review dependencies, and explicit handoff/approval. Do not mutate Apps, permissions or existing claim history. Test v1 attributed events, legacy event replay, shared-App exact-claim isolation, owner-account fallback tagging and actual review routing before enabling v1 writers; if incompatible, keep the affected writers paused. A candidate login is not an authorized principal.
+
 ### Ready-to-send restart message (fill from verified records, do not send prematurely)
 
 ```text
 Owner-authorized restart: Issue Bus Lite v1.0, canonical merge <SHA/link>.
 Adopted repos and local rules: <verified repository/configuration record>.
-Role and principal assignments: <owner-approved registry link>, including exact GitHub principal per harness.
+Role and principal assignments: <owner-approved registry link>, including actual harness, exact GitHub principal, stable worker ID, scoped role and any explicit handoff.
 Your retained work: <checkpoint/claim/PR/head link or no retained work>; follow any explicit handoff record.
 Read AGENTS.md and coordination/PROTOCOL.md at the named revision and the target repo's AGENTS.
 Before writing, verify your actual principal and scope, all current comments, exact winning claim, assignments,
