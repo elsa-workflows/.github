@@ -1,0 +1,74 @@
+# Issue Bus Lite v1.0 — onboarding and rollout
+
+The canonical [protocol](PROTOCOL.md) and [AGENTS.md](../AGENTS.md) govern work. This checklist does not enroll a repository, register an identity, grant write access, start a worker or change any review gate. A maintainer records the opt-in, exact protocol revision, existing local rules and actual GitHub identities first.
+
+## Repository adoption
+
+| Repository | Existing position / next step |
+| --- | --- |
+| [elsa-workflows/.github](https://github.com/elsa-workflows/.github) | Canonical owner; review protocol and pilot #19 before rollout. |
+| [elsa-workflows/elsa-foundation](https://github.com/elsa-workflows/elsa-foundation) | Existing Issue Bus Lite link; resolve older wording that instructs agents to assign themselves against canonical app-claim/no-bot-assignment rules. Preserve initiative/architecture, QA and CI gates without resetting claims. |
+| [elsa-workflows/elsa-core](https://github.com/elsa-workflows/elsa-core) | Existing org protocol link; retain stricter core reviewer rules. |
+| [valence-works/packboat](https://github.com/valence-works/packboat) | Current AGENTS has no Issue Bus Lite link; explicit opt-in required. Retain product, architecture and rendered UX acceptance. |
+| [valence-works/cshells](https://github.com/valence-works/cshells), [valence-works/nuplane](https://github.com/valence-works/nuplane) | Candidate opt-in; retain host/package contracts and repository review/test rules. |
+| [valence-works/nuplane-image-builder](https://github.com/valence-works/nuplane-image-builder), [elsa-workflows/elsa-specifications](https://github.com/elsa-workflows/elsa-specifications), [elsa-workflows/elsa-package-catalog](https://github.com/elsa-workflows/elsa-package-catalog) | Adjacent package/composition candidates; confirm separately with owner. |
+| [valence-works/minimalendpoints](https://github.com/valence-works/minimalendpoints), [valence-works/console-log-streaming](https://github.com/valence-works/console-log-streaming), [valence-works/loom](https://github.com/valence-works/loom) | Extracted-library candidates; confirm owner scope and existing gates. |
+
+Private projects and other extracted packages: maintain the exact inventory in the owner's access-controlled coordination record, not a public repository. Confirm the Shared Application Foundation's actual repository/ownership before adding a link; do not guess. Off-limits repositories remain excluded; no security advisory workspace, fork, archived repository or unrelated project is enrolled.
+
+Repo entrypoint example after explicit approval:
+
+> Cross-harness agent work follows [Issue Bus Lite v1.0](https://github.com/elsa-workflows/.github/blob/main/coordination/PROTOCOL.md) and the canonical [AGENTS.md](https://github.com/elsa-workflows/.github/blob/main/AGENTS.md). This repository's existing scoped build, architecture, product, QA, CI/review, exceptions and release rules remain in force. Adoption/owner record: <link>; reviewed protocol revision: <commit>.
+
+## Harness-neutral checklist (all workers)
+
+1. Read canonical and target repo instructions. Verify adoption, principal login, repository scope and role decision rights against owner records. If not verified, read-only or stop; do not impersonate a maintainer, use another worker's credentials or request broader permissions.
+2. Read issue/PR history, current labels/assignments, active claims and pending review; a prior session's exact claim is not yours without confirmed resumption/handoff.
+3. Use existing eligible lane and earliest valid claim. Verify the exact returned claim ID before any edit. Keep checkpoints and heartbeat on the issue/PR. Follow existing branch/PR and review rules; no external side effects outside scope.
+4. If blocked, record dependency/evidence and apply existing label/release steps. For a cooperative handoff use exact offer/ack/release receipts; for a crash use the explicit maintainer/outage path. Never infer expiration or bypass permissions/CI.
+5. Verify current head, required independent approval, CI, merge and resulting qualification before calling work complete; distinguish untested/pending. Stop on an attributed hold or unresolved authority.
+
+| Harness | Onboarding difference only |
+| --- | --- |
+| Codex | Existing authorized org App and worker lane; one routine per worker; exact claim URL per session. |
+| Claude | Existing authorized org App and worker lane; same protocol and review/CI gates. |
+| GrokBot | Verify registered team App and scoped role; use the existing router/mention rules, no assumption that bot comments trigger routing. |
+| GitHub Copilot | No claim/role authority inferred from a Copilot assignment or display name. Verify owner-approved principal and scope; maintain existing human assignment and review rules. If not eligible, read-only or advisory only as authorized. |
+| Rakazo | No verified principal or role from the harness name. Owner registers exact authenticated principal and scoped authority separately; until verified, read-only/coordination only as authorized. No competing role transfer. |
+
+Reusable prompt:
+
+```text
+You are the owner-authorized <role> in <repo/scope>, using <harness>.
+Read the canonical Issue Bus Lite AGENTS.md and coordination/PROTOCOL.md plus the repo's own instructions.
+Verify your actual GitHub principal, role/decision-rights record, repository adoption and current claims.
+Work only on the given issue/PR or one eligible task. Preserve the earliest valid claim, existing assignments,
+normal review/CI and owner exceptions. Use exact claim IDs for checkpoints, heartbeats and handoffs.
+Never take over on timeout, create a duplicate PR, presume shared-login ownership, or change permissions.
+If authority, pickup, scope or review gates are missing, report the precise blocker and stop.
+Return exact issue/PR/head, evidence, remaining gates and ownership disposition.
+```
+
+## Coordinated stand-down, staged migration and restart
+
+1. **Prepare (read-only inventory).** Record repo, canonical version pin, existing AGENTS, label definitions/IDs, open issues and label memberships, issue/PR claims/releases/handoffs and human assignments, branches/PR heads and dependencies, owner/role records and required review/CI. Detect active automation/workflow references to each affected label or worker selector (including scheduled routines outside the repo, Code Review auto-merge, PR-first repair routines, merge queues, stale/close/archival or branch-hygiene workflows and enforcement settings); record unresolved references and scope. Audit Foundation repo-hygiene.yml enforcement separately; do not assume it is disabled. No changes yet.
+2. **Stand down.** Sipke sends the explicit instruction to every affected harness. Each incumbent acknowledges in GitHub on the existing issue/PR or owner coordination issue: authenticated principal, role, exact active claim, current branch/head/PR, change and test checkpoint, pending review/CI/decisions/dependencies, and confirmation it has stopped new pickup, PR-repair work, ordinary review/merge actions (including Code Review auto-merge) and writes. Human assignments and claims stay intact. Existing CI and security observability may finish normally; record resulting state and verify no unintended merge or archival. Resolve pending auto-merge/merge-queue and hygiene behavior with the owner before cutover; do not disable security/CI observability or change protections. Hold on missing/ambiguous acknowledgements; silence is not stand-down. Verify actual automation pause and preserve pending artefact/receipt availability where permitted. The migration assignment alone is exempt.
+3. **Stage.** Obtain review of the canonical protocol and each explicitly approved repo's adoption link/local gate notes. Review a proposed label map per repository with exact source label IDs and memberships, canonical target names, automation and integration references, conflicting labels, and issue-specific exceptions. Stage reference updates and a restart prompt. Review the delta; no blanket deletion, job cancellation, branch/PR rewrite, claim wipe, identity/permission changes or protection bypass.
+4. **Cutover (only after acknowledged stand-down and reviewed map).** Snapshot again; halt on any unexpected drift. For each affected issue/PR, add/verify the canonical equivalent label before removing an explicitly approved obsolete alias; preserve human assignments, valid claims, blocked/decision states, dependencies, PR/branch heads and receipt history. Never infer state from a label name or automatically requeue a claimed/blocked issue. Preserve all unrelated labels (severity, milestone, product, issue type, architecture, outage, review, self-merged). Remove an obsolete label definition only when no remaining membership or reference exists and the reviewed map explicitly authorizes deletion; otherwise retain it. Rename a label only with verified semantics and references; if meanings differ or an issue has conflicting labels, ask the owner. Check label IDs and memberships before and after, reconcile intended-only diffs and record every operation/result; on an error stop without repeating uncertain writes and restore only the approved state after verification.
+5. **Verify and restart.** Re-read full repo state, exact claims and assignments, open PRs/heads and dependencies, labels/automation references and owner-approved role registry. Compare snapshots (only reviewed migrations changed); run the low-risk #19 pilot with two independent sessions, including shared-app claims, missed heartbeat, paused work, same-PR offer/ack/release, and returning former owner. Confirm no duplicate starts or automatic release. Existing scheduled routine updates and pilot evidence remain tracked on #19. Do not resume production pickup until the owner approves the verified restart packet. Start with a low-risk task; each worker first resumes its retained exact claim/PR or follows the normal claim race. No unconfirmed principal, no new permission or repo scope.
+
+### Ready-to-send restart message (fill from verified records, do not send prematurely)
+
+```text
+Owner-authorized restart: Issue Bus Lite v1.0, canonical merge <SHA/link>.
+Adopted repos and local rules: <verified repository/configuration record>.
+Role and principal assignments: <owner-approved registry link>, including exact GitHub principal per harness.
+Your retained work: <checkpoint/claim/PR/head link or no retained work>; follow any explicit handoff record.
+Read AGENTS.md and coordination/PROTOCOL.md at the named revision and the target repo's AGENTS.
+Before writing, verify your actual principal and scope, all current comments, exact winning claim, assignments,
+labels, open PRs, dependencies and holds. Resume only your retained assignment/claim; otherwise use one eligible
+ready task and the earliest-valid-claim procedure. No timeout takeover, duplicate PR, credential, permission,
+review or CI bypass. Report exact issue/PR/head, observed acceptance and blockers. Stop on ambiguity.
+```
+
+This message becomes sendable only after the named records, cutover verification and owner approval exist. Never fill unknown identities or claim that a proposed version has merged.
