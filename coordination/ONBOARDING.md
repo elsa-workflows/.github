@@ -28,6 +28,10 @@ Repo entrypoint example after explicit approval:
 4. If blocked, record dependency/evidence and apply existing label/release steps. For a cooperative handoff use exact offer/ack/release receipts; for a crash use the explicit maintainer/outage path. Never infer expiration or bypass permissions/CI.
 5. For review, verify the registered independent reviewer role, exact-head request/start receipt, contributor independence and current scope. Do not merge under reviewer-only authority or wake paused workers; the existing merge actor and explicit exceptions remain. Verify current head, required independent approval, CI, merge and resulting qualification before calling work complete; distinguish untested/pending. Stop on an attributed hold or unresolved authority.
 
+### Coordinator's optional triage routine
+
+Register one scoped routine/owner and optional cadence per portfolio/org, not per worker harness. Check existing schedules for overlap before activation. Follow the [triage policy](PROTOCOL.md#triage-and-readiness): inspect the existing backlog, preserve incumbents, verify readiness/dependencies/scope/acceptance and prioritize, reassess blockers, route genuine decisions. Default to read-only unless issue-specific mutation authority is recorded; never auto-release/requeue, close/reopen, dispatch, or change claims. Readiness writes must not substitute for the existing maintainer requeue/blocking procedure. Keep native/project-status sync safeguards. Do not start the routine until the applicable rollout is verified and explicitly authorized.
+
 | Harness | Onboarding difference only |
 | --- | --- |
 | Codex | Existing authorized org App and worker lane; one routine per worker; exact claim URL per session. |
