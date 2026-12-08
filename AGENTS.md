@@ -36,6 +36,8 @@ Every repo uses the same labels:
 
 Worker lane labels express routing preference only, not ownership or permission. New lane names require an owner-approved repository mapping and verified binding before use; they do not enable dispatch or scheduled pickup. Preserve `worker:cursor` as a separate legacy lane until the existing usage and references have been reconciled. An issue without a `worker:*` label is open to any eligible self-polling worker within its authorized scope. Don't take an issue labelled for another lane, except under an explicitly maintainer-approved cooperative handoff or as Outages allows.
 
+Use the approved lane/name in the claim event and branch name. For example, an activated `worker:grokbot` mapping may name `grokbot` as that token. Use the registered stable worker identifier in the [v1 attribution envelope](coordination/PROTOCOL.md#2-claims-and-events). Preserve the recorded token and exact claim on incumbent work.
+
 ### Find work (oldest first)
 
 ```text
