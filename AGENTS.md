@@ -22,6 +22,9 @@ Every repo uses the same labels:
 | `worker:codex` | `5319E7` | Lane: Codex |
 | `worker:claude` | `8A63D2` | Lane: Claude |
 | `worker:cursor` | `1D76DB` | Lane: Cursor (launched by a dispatcher, never self-polled) |
+| `worker:grokbot` | `6F42C1` | Lane: GrokBot (only with an explicit authorized binding) |
+| `worker:rakazo` | `008F95` | Lane: Rakazo (only with an explicit authorized binding) |
+| `worker:copilot` | `0969DA` | Lane: GitHub Copilot (only with an explicit authorized binding) |
 | `type:bug` | `D73A4A` | Something is broken |
 | `type:feature` | `A2EEEF` | New capability |
 | `type:docs` | `0075CA` | Documentation |
@@ -31,7 +34,7 @@ Every repo uses the same labels:
 | `size:M` | `FEF2C0` | Medium |
 | `size:L` | `F9D0C4` | Large; consider splitting |
 
-An issue without a `worker:*` label is open to any self-polling worker. Don't take an issue labelled for another lane, except under an explicitly maintainer-approved cooperative handoff or as Outages allows.
+Worker lane labels express routing preference only, not ownership or permission. New lane names require an owner-approved repository mapping and verified binding before use; they do not enable dispatch or scheduled pickup. Preserve `worker:cursor` as a separate legacy lane until the existing usage and references have been reconciled. An issue without a `worker:*` label is open to any eligible self-polling worker within its authorized scope. Don't take an issue labelled for another lane, except under an explicitly maintainer-approved cooperative handoff or as Outages allows.
 
 ### Find work (oldest first)
 
